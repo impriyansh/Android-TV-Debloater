@@ -1,0 +1,72 @@
+name: Claude review
+
+# Every time a pull request is opened or gets new commits, Claude reads the
+# changes and leaves review comments on it, like a teammate would.
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# If you push again while a review is still running, stop the old one and
+# review the newest code instead.
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip draft pull requests. Claude will look once you mark it ready.
+    # Also skip pull requests from forks: GitHub does not give them the
+    # secrets the review needs, so it would only fail.
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          # Only one of these two needs to be set up in the repo's secrets.
+          # ANTHROPIC_API_KEY comes from console.anthropic.com and is paid per use.
+          # CLAUDE_CODE_OAUTH_TOKEN uses your Claude Pro or Max plan instead.
+          # You make it by running "claude setup-token" on your computer.
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+          # Shows a comment with a little checklist while the review is running.
+          track_progress: true
+
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Please review this pull request. The branch is already checked out.
+
+            This is a web app that connects to an Android TV over ADB
+            (using the Tango library) and lets people switch off
+            preinstalled apps. Code is in src/, tests in test/ ("npm test"),
+            and the Wi-Fi helper is public/tv-bridge.mjs.
+
+            Look for:
+            - Bugs, especially anything that could run the wrong command on
+              someone's TV or make a change that cannot be undone
+            - Wrong or risky notes in src/core/packages.js (an app marked
+              "safe" that is really needed)
+            - Things that would break the page in the browser
+            - Missing or weak tests for the new code
+            - Code comments that are not in plain, simple spoken English
+
+            Keep it short and useful. Point out real problems first and skip
+            tiny style nitpicks. Write your comments in plain, simple English.
+
+            Use `gh pr comment` for your overall summary.
+            Use `mcp__github_inline_comment__create_inline_comment` (with
+            `confirmed: true`) to point at specific lines.
+            Only post GitHub comments. Don't just reply with text.
+
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
