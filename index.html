@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Android TV Debloater · clean up your TV in the browser</title>
+    <meta name="description" content="Switch off the apps your Android TV came with, right from your browser. Nothing to install, and every change can be undone." />
+    <meta name="theme-color" content="#0b1020" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='17' rx='3' fill='%2334d399'/%3E%3Crect x='11' y='25' width='10' height='2' rx='1' fill='%2334d399'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="glow" aria-hidden="true"></div>
+    <header class="top">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="17" rx="3" /><rect x="11" y="25" width="10" height="2" rx="1" /><path d="M10 15l4 4 8-8" /></svg>
+        <span>TV Debloater</span>
+      </a>
+      <nav class="top-links">
+        <a href="#setup">Setup guide</a>
+        <a href="https://github.com/impriyansh/Android-TV-Debloater" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="app"></main>
+
+    <footer class="foot">
+      <p>Made by <a href="https://github.com/impriyansh" target="_blank" rel="noopener">Priyansh</a>. Runs fully in your browser, nothing is sent anywhere.
+      Built on <a href="https://github.com/yume-chan/ya-webadb" target="_blank" rel="noopener">Tango ADB</a>.</p>
+    </footer>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    <dialog id="dialog" class="dialog"></dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
